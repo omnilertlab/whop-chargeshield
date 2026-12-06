@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { formatCount } from "../lib/api";
 
 /**
- * Dispute win-rate donut — adapted from PulseKeep's RevenueRiskGauge.
+ * Dispute win-rate donut, adapted from PulseKeep's RevenueRiskGauge.
  * Emerald arc = won + prevented (protected), rose arc = lost, scaled by
  * the server's dispute_win_rate (0–1 fraction, null when no resolved
  * disputes). Counts come from the disputes the dashboard returned; when
  * the server reports no resolved disputes the ring stays empty and the
- * centre shows "—" instead of an invented rate.
+ * centre shows "n/a" instead of an invented rate.
  *
  * NOTE (contract gap): GET /api/dashboard returns dispute_win_rate but
  * no won/lost/prevented counts, so the legend counts only what the
@@ -42,7 +42,7 @@ export default function DisputeWinRateGauge({
           role="img"
           aria-label={
             winRate === null
-              ? "No resolved disputes yet — win rate not available"
+              ? "No resolved disputes yet. Win rate not available"
               : `Win rate ${Math.round(winRate * 100)} percent`
           }
         >
@@ -80,7 +80,7 @@ export default function DisputeWinRateGauge({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="tnum text-lg font-semibold leading-none text-ink">
-            {winRate === null ? "—" : `${Math.round(winRate * 100)}%`}
+            {winRate === null ? "n/a" : `${Math.round(winRate * 100)}%`}
           </span>
           <span className="mt-1 text-[11px] text-muted">win rate</span>
         </div>
@@ -107,7 +107,7 @@ export default function DisputeWinRateGauge({
         <p className="text-xs leading-relaxed text-muted">
           {winRate === null
             ? "No resolved disputes yet. Win rate appears after your first dispute is decided."
-            : `Based on ${formatCount(resolved)} resolved dispute${resolved === 1 ? "" : "s"}. Prevented disputes never reach your bank — and never cost the $15 fee.`}
+            : `Based on ${formatCount(resolved)} resolved dispute${resolved === 1 ? "" : "s"}. Prevented disputes never reach your bank and never cost the $15 fee.`}
         </p>
       </div>
     </div>

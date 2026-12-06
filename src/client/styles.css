@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * ChargeShield design tokens — PulseKeep v2 obsidian bar, theme-parity.
+ * ChargeShield design tokens: PulseKeep v2 obsidian bar, theme-parity.
  * Same layout, hairlines, edge-highlight, radius, type scale in both
  * themes; only the variable values swap under [data-theme].
  * Dark is the default; light must look native inside Whop hubs (no dark
@@ -130,7 +130,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Sticky header is 48px tall — anchor jumps and in-page links must clear it. */
+/* Sticky header is 48px tall: anchor jumps and in-page links must clear it. */
 html {
   scroll-padding-top: 72px;
 }
@@ -140,12 +140,12 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle 1px top-edge highlight — surface depth without gradients. */
+/* Subtle 1px top-edge highlight: surface depth without gradients. */
 .edge-highlight {
   box-shadow: inset 0 1px 0 var(--edge);
 }
 
-/* Skeleton loading shimmer (monochrome — not a colour gradient). */
+/* Skeleton loading shimmer (monochrome, not a colour gradient). */
 .skeleton {
   background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
   background-size: 200% 100%;
@@ -171,7 +171,7 @@ input[type="number"] {
   appearance: textfield;
 }
 
-/* Range sliders — emerald thumb on a hairline track. */
+/* Range sliders: emerald thumb on a hairline track. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -209,6 +209,28 @@ input[type="range"]::-moz-range-thumb {
 input[type="range"]:focus-visible {
   outline: 2px solid #10b981;
   outline-offset: 4px;
+}
+
+/* ---- Reduced motion (QA V-2, a11y) ------------------------------------- */
+/* Users who prefer reduced motion get instant state changes: all
+ * entrance/shimmer/pulse animations and transitions are disabled.
+ * Tailwind's animate-fade-up / animate-pop-in / animate-shimmer /
+ * animate-pulse-dot utilities and the .skeleton shimmer all resolve
+ * to CSS animations, so the universal rule below covers them. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton {
+    animation: none !important;
+  }
 }
 
 /* ---- Printable evidence packet ---------------------------------------- */

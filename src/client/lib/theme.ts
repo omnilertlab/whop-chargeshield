@@ -1,5 +1,5 @@
 /**
- * Theme — auto-detect prefers-color-scheme + manual toggle in TopNav,
+ * Theme: auto-detect prefers-color-scheme + manual toggle in TopNav,
  * persisted in localStorage key `chargeshield-theme`, defaulting to
  * system. The no-flash snippet in index.html applies the same key before
  * first paint; this module keeps React state in sync with it.
@@ -29,7 +29,7 @@ export function applyTheme(theme: Theme): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
-    // Private mode etc. — theme still applies for this session.
+    // Private mode etc.: theme still applies for this session.
   }
 }
 

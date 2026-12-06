@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * Bento card shell — consistent surface depth for the landing grid:
+ * Bento card shell: consistent surface depth for the landing grid:
  * raised surface, 1px top-edge highlight, hairline border, hover lift.
  * Purely presentational; layout spans are set by the caller.
  */

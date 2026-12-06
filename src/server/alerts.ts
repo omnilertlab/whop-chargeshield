@@ -44,7 +44,7 @@ export async function sendTelegramAlert(
 
 export function formatInstallAlert(companyTitle: string, companyId: string): string {
   return [
-    "[WHOP] ChargeShield — new install",
+    "[WHOP] ChargeShield: new install",
     companyTitle,
     `Company: ${companyId}`,
     `Plan: ${PLAN_LABEL.free}`,
@@ -52,7 +52,7 @@ export function formatInstallAlert(companyTitle: string, companyId: string): str
 }
 
 export function formatUninstallAlert(companyTitle: string, companyId: string): string {
-  return ["[WHOP] ChargeShield — uninstalled", companyTitle, `Company: ${companyId}`].join("\n");
+  return ["[WHOP] ChargeShield: uninstalled", companyTitle, `Company: ${companyId}`].join("\n");
 }
 
 export function formatPlanAlert(
@@ -70,7 +70,7 @@ export function formatPlanAlert(
           ? "changed plan Scale → Pro"
           : `plan changed ${prevPlan} → ${newPlan}`;
   const lines = [
-    `[WHOP] ChargeShield — ${headline}`,
+    `[WHOP] ChargeShield: ${headline}`,
     companyTitle,
     `Company: ${companyId}`,
     `Plan: ${PLAN_LABEL[newPlan]}`,

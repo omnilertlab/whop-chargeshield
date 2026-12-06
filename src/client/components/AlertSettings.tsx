@@ -3,19 +3,26 @@ import { BellRing, Check, Send } from "lucide-react";
 import { ApiError, api, SUPPORT_EMAIL, type AlertPrefs, type DashboardSettings } from "../lib/api";
 import { alertsAllowed, type Plan } from "../../shared/tiers";
 
-const REMINDER_OPTIONS = [72, 24, 6];
-
 /**
- * Dispute alert settings — Discord webhook + Telegram/ dispute alerts.
+ * Dispute alert settings: Discord webhook + Telegram dispute alerts.
  *
  * Contract shape: POST /api/dashboard/:companyId/settings accepts
  * {discord_webhook_url?, alert_prefs?} where alert_prefs is
- * {dispute_alerts_enabled, dispute_created_enabled,
- * deadline_reminder_hours: number[]}. The dashboard only reports
+ * {dispute_alerts_enabled, dispute_created_enabled}. The dashboard only reports
  * {discord_webhook_set, telegram_enabled}, so the form seeds alert_prefs
  * from its `initialPrefs` prop (defaults below) and Telegram shows as a
- * connection status — the toggle controls dispute alerts across the
+ * connection status: the toggle controls dispute alerts across the
  * connected channels. See DESIGN_NOTES.md.
+ *
+ * Deadline alerts are EVENT-DRIVEN ONLY (QA D-1, 6 Dec 2026): an instant
+ * Discord/Telegram alert fires the moment Whop reports a dispute alert
+ * (dispute_alert.created) or a dispute (dispute.created), and the
+ * dashboard shows a live countdown to each dispute's evidence_due_at.
+ * There is no scheduled deadline reminder and no reminder-hours
+ * setting: zero Cloudflare Cron Triggers are allowed for this app, so
+ * no reminder can ever fire on a schedule. The old
+ * deadline_reminder_hours field was removed from the contract rather
+ * than promise reminders that cannot exist.
  */
 export default function AlertSettings({
   companyId,
@@ -33,7 +40,7 @@ export default function AlertSettings({
   const allowed = alertsAllowed(plan);
   const [discordUrl, setDiscordUrl] = useState("");
   const [prefs, setPrefs] = useState<AlertPrefs>(
-    initialPrefs ?? { dispute_alerts_enabled: false, dispute_created_enabled: true, deadline_reminder_hours: [24] },
+    initialPrefs ?? { dispute_alerts_enabled: false, dispute_created_enabled: true },
   );
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -42,21 +49,11 @@ export default function AlertSettings({
     if (!allowed) {
       onUpgrade(
         "pro",
-        "Instant dispute and deadline alerts on Discord and Telegram are a Pro feature — so a $15 dispute never surprises you after the deadline.",
+        "Instant dispute alerts on Discord and Telegram are a Pro feature, so a $15 dispute never surprises you after the deadline.",
       );
       return false;
     }
     return true;
-  }
-
-  function toggleReminder(hour: number) {
-    if (!requirePro()) return;
-    setPrefs((p) => ({
-      ...p,
-      deadline_reminder_hours: p.deadline_reminder_hours.includes(hour)
-        ? p.deadline_reminder_hours.filter((h) => h !== hour)
-        : [...p.deadline_reminder_hours, hour].sort((a, b) => b - a),
-    }));
   }
 
   async function save() {
@@ -85,8 +82,8 @@ export default function AlertSettings({
             Dispute alerts
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            Get warned before a dispute costs you $15 — early fraud warnings, new disputes, and deadline
-            reminders on Discord and Telegram.
+            Get warned the moment a dispute or early fraud warning appears: instant alerts on Discord and
+            Telegram, plus a live countdown to each evidence deadline on your dashboard.
           </p>
         </div>
         <span
@@ -110,13 +107,13 @@ export default function AlertSettings({
             type="url"
             value={discordUrl}
             onChange={(e) => setDiscordUrl(e.target.value)}
-            placeholder={settings.discord_webhook_set ? "Webhook already set — paste a new URL to replace it" : "https://discord.com/api/webhooks/…"}
+            placeholder={settings.discord_webhook_set ? "Webhook already set: paste a new URL to replace it" : "https://discord.com/api/webhooks/…"}
             disabled={!allowed}
             className="mt-1.5 w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-emerald focus:outline-none disabled:opacity-60"
           />
           <p className="mt-1 text-xs text-muted">
             {settings.discord_webhook_set ? "A Discord webhook is already connected." : "No Discord webhook connected yet."}{" "}
-            The URL is never shown back — only whether one is set.
+            The URL is never shown back, only whether one is set.
           </p>
         </div>
 
@@ -125,7 +122,7 @@ export default function AlertSettings({
             <p className="text-sm font-medium text-ink">Telegram alerts</p>
             <p className="text-xs text-muted">
               {settings.telegram_enabled
-                ? "Telegram is connected — this toggle controls dispute alerts."
+                ? "Telegram is connected: this toggle controls dispute alerts."
                 : "Telegram is not connected yet. Connect it in Whop, then enable alerts here."}
             </p>
           </div>
@@ -165,31 +162,10 @@ export default function AlertSettings({
             />
             New disputes as soon as Whop reports them
           </label>
-        </div>
-
-        <div>
-          <p className="text-sm font-medium text-ink">Deadline reminders — before evidence is due</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {REMINDER_OPTIONS.map((h) => {
-              const active = prefs.deadline_reminder_hours.includes(h);
-              return (
-                <button
-                  key={h}
-                  type="button"
-                  onClick={() => toggleReminder(h)}
-                  disabled={!allowed}
-                  aria-pressed={active}
-                  className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
-                    active
-                      ? "border-amber/40 bg-amber/10 text-amber"
-                      : "border-hairline bg-canvas text-muted hover:text-ink"
-                  }`}
-                >
-                  {h}h before
-                </button>
-              );
-            })}
-          </div>
+          <p className="mt-2 text-xs text-muted">
+            Alerts fire instantly when Whop reports an event. Deadlines are counted down live on the
+            dashboard, so nothing waits on a scheduled reminder.
+          </p>
         </div>
 
         {state === "saved" ? (

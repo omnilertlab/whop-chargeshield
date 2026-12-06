@@ -80,8 +80,102 @@ export async function upsertCompany(
 }
 
 export async function getCompanyPlan(db: D1Database, companyId: string): Promise<Plan> {
+  return getEffectivePlan(db, companyId);
+}
+
+/**
+ * Effective plan, entitlement-aware (QA D-2, 6 Dec 2026): a paid
+ * entitlement is Free once its current_period_end has passed. The
+ * entitlements row governs when one exists (it is written by the
+ * payment.succeeded fulfillment webhook); companies with no
+ * entitlement row fall back to companies.plan (legacy / seeded rows).
+ * Read-time only: no cron exists to sweep expiries, so every gate
+ * must call this instead of reading companies.plan directly.
+ */
+export async function getEffectivePlan(
+  db: D1Database,
+  companyId: string,
+  nowMs: number = Date.now(),
+): Promise<Plan> {
   const row = await getCompanyById(db, companyId);
-  return (row?.plan ?? "free") as Plan;
+  const storedPlan = (row?.plan ?? "free") as Plan;
+  const entitlement = await getEntitlement(db, companyId);
+  if (!entitlement) return storedPlan;
+  const plan = (entitlement.plan ?? storedPlan) as Plan;
+  if (plan === "free") return "free";
+  const end = entitlement.current_period_end;
+  if (typeof end === "string" && end.length > 0) {
+    const endMs = Date.parse(end);
+    if (Number.isFinite(endMs) && endMs <= nowMs) return "free";
+  }
+  return plan;
+}
+
+export interface EntitlementRowLike {
+  company_id: string;
+  plan: Plan;
+  checkout_configuration_id: string | null;
+  receipt_id: string | null;
+  current_period_end: string | null;
+  updated_at: string;
+}
+
+export async function getEntitlement(
+  db: D1Database,
+  companyId: string,
+): Promise<EntitlementRowLike | null> {
+  return (await db
+    .prepare("SELECT * FROM entitlements WHERE company_id = ?")
+    .bind(companyId)
+    .first()) as EntitlementRowLike | null;
+}
+
+/**
+ * Record when a paid entitlement ends (QA D-2): called by the
+ * cancellation webhook handlers. Sets current_period_end to the
+ * period end the payload carries; callers that have no period-end
+ * timestamp leave the stored value untouched (the paid period is
+ * never shortened on a guess). Returns false when no entitlement
+ * row exists to update.
+ */
+export async function updateEntitlementPeriodEnd(
+  db: D1Database,
+  companyId: string,
+  periodEnd: string,
+  now = nowIso(),
+): Promise<boolean> {
+  const result = await db
+    .prepare("UPDATE entitlements SET current_period_end = ?, updated_at = ? WHERE company_id = ?")
+    .bind(periodEnd, now, companyId)
+    .run();
+  return ((result.meta as { changes?: number } | undefined)?.changes ?? 0) > 0;
+}
+
+/**
+ * Backfill waiver membership_id from a membership webhook (QA D-4):
+ * membership.created/updated carry data.id = "mem_..." and
+ * data.user_id. Only company-scoped waivers for that user are
+ * updated (Day-0 waivers carry no company yet and the membership
+ * payload carries no experience_id, so they cannot be matched
+ * safely; they pick the id up only if a later membership webhook
+ * arrives after the experience is mapped). Never throws: the
+ * caller must not fail a webhook 2xx over a backfill.
+ */
+export async function backfillWaiverMembershipId(
+  db: D1Database,
+  companyId: string,
+  userId: string,
+  membershipId: string,
+): Promise<number> {
+  try {
+    const result = await db
+      .prepare("UPDATE waivers SET membership_id = ? WHERE user_id = ? AND company_id = ?")
+      .bind(membershipId, userId, companyId)
+      .run();
+    return (result.meta as { changes?: number } | undefined)?.changes ?? 0;
+  } catch {
+    return 0;
+  }
 }
 
 export async function getExperience(db: D1Database, id: string): Promise<ExperienceRow | null> {
@@ -373,9 +467,9 @@ export function parseAlertPrefs(json: string | null | undefined): AlertPrefs {
           typeof p.dispute_alerts_enabled === "boolean" ? p.dispute_alerts_enabled : DEFAULT_ALERT_PREFS.dispute_alerts_enabled,
         dispute_created_enabled:
           typeof p.dispute_created_enabled === "boolean" ? p.dispute_created_enabled : DEFAULT_ALERT_PREFS.dispute_created_enabled,
-        deadline_reminder_hours: Array.isArray(p.deadline_reminder_hours)
-          ? p.deadline_reminder_hours.filter((h) => typeof h === "number" && Number.isFinite(h))
-          : [...DEFAULT_ALERT_PREFS.deadline_reminder_hours],
+        // NOTE (QA D-1): deadline_reminder_hours was removed. Stored
+        // prefs_json rows that still carry it are tolerated here and
+        // the field is dropped; deadline alerts are event-driven only.
       };
     }
   } catch {

@@ -1,0 +1,13 @@
+[1:v]scale=120:120[esh];
+color=c=0x09090B:s=608x1080:d=3:r=30[ebg];
+[ebg][esh]overlay=(W-w)/2:392[ebg2];
+[ebg2]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/brand.txt:fontsize=44:fontcolor=white:x=(w-text_w)/2:y=532:expansion=none[ebg3];
+[ebg3]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/price.txt:fontsize=32:fontcolor=0x10B981:x=(w-text_w)/2:y=590:expansion=none[ebg4];
+[ebg4]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/demo.txt:fontsize=22:fontcolor=white:x=(w-text_w)/2:y=636:expansion=none[ebg5];
+[ebg5]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/url2.txt:fontsize=22:fontcolor=white:x=(w-text_w)/2:y=666:expansion=none[ebg6];
+[0:v][ebg6]concat=n=2:v=1:a=0[cat];
+[cat]drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/h1.txt:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.45:boxborderw=8:expansion=none:x=(w-text_w)/2:y=h-120:enable='between(t,0.2,2.4)',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/h2.txt:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.45:boxborderw=8:expansion=none:x=(w-text_w)/2:y=h-120:enable='between(t,2.6,7.9)',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:textfile=/home/hatch/workspace/whop-studio/apps/chargeshield/creative/videos/assemble/text/h3.txt:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.45:boxborderw=8:expansion=none:x=(w-text_w)/2:y=h-120:enable='between(t,8.1,11.9)',fade=t=in:st=0:d=0.5,fade=t=out:st=14.5:d=0.5[out];
+[2:a]volume=0.9,adelay=3800|3800[tick];
+[3:a]volume=0.8,adelay=8000|8000[chime];
+[4:a]volume=0.5,adelay=10000|10000[paper];
+[tick][chime][paper]amix=inputs=3:duration=longest:normalize=0,apad,atrim=0:15[aout]

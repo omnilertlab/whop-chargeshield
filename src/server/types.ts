@@ -139,18 +139,24 @@ export interface AlertSettingsRow {
   updated_at: string;
 }
 
-/** alert_prefs (contract resolution #6). Defaults: dispute alerts on,
- * dispute-created on, deadline reminders at 72h / 24h / 6h. */
+/** alert_prefs (contract resolution #6). Deadline alerts are
+ * EVENT-DRIVEN ONLY: instant Discord/Telegram alerts fire on the
+ * dispute_alert.created / dispute.created webhooks, and the dashboard
+ * shows live countdowns to evidence_due_at. There is NO scheduled
+ * deadline reminder: zero Cloudflare Cron Triggers are allowed for
+ * this app, so no reminder can ever fire on a schedule. A
+ * `deadline_reminder_hours` field was removed (QA D-1, 6 Dec 2026)
+ * rather than promise reminders that cannot exist; stored prefs_json
+ * rows that still carry the old field are tolerated and dropped on
+ * parse/save. Defaults: dispute alerts on, dispute-created on. */
 export interface AlertPrefs {
   dispute_alerts_enabled: boolean;
   dispute_created_enabled: boolean;
-  deadline_reminder_hours: number[];
 }
 
 export const DEFAULT_ALERT_PREFS: AlertPrefs = {
   dispute_alerts_enabled: true,
   dispute_created_enabled: true,
-  deadline_reminder_hours: [72, 24, 6],
 };
 
 export interface EntitlementRow {

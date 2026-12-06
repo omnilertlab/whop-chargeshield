@@ -19,7 +19,7 @@ export const POLICY_TEXT = `CHARGESHIELD MEMBER TERMS & REFUND POLICY (v${POLICY
 
 4. CANCELLATION POLICY. Subscriptions can be cancelled at any time from your Whop account settings. Cancellation stops future charges; it does not refund the current paid period. Access continues until the end of the paid period.
 
-5. CHARGEBACKS. If you believe a payment was wrong, contact the seller first — most issues are resolved within 24 hours. Filing a chargeback while still using the content may result in loss of access.
+5. CHARGEBACKS. If you believe a payment was wrong, contact the seller first. Most issues are resolved within 24 hours. Filing a chargeback while still using the content may result in loss of access.
 
 6. ACCEPTANCE. Your signature below, with the timestamp and policy version recorded, is your acknowledgment that you read and accept these terms.`;
 

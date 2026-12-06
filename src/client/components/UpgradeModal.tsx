@@ -4,7 +4,7 @@ import { ApiError, api, SUPPORT_EMAIL } from "../lib/api";
 import { TIERS, type Plan } from "../../shared/tiers";
 
 /**
- * Graceful upgrade flow — never an abrupt 403. Prices come from the shared
+ * Graceful upgrade flow, never an abrupt 403. Prices come from the shared
  * TIERS single source of truth (Free $0 / Pro $39/mo or $390/yr /
  * Scale $99/mo or $990/yr) with an annual toggle.
  *
@@ -80,14 +80,14 @@ export default function UpgradeModal({
 
   async function startCheckout() {
     if (!companyId) {
-      setError("Upgrade needs a company context — open this from your seller dashboard.");
+      setError("Upgrade needs a company context. Open this from your seller dashboard.");
       setState("error");
       return;
     }
     setState("loading");
     setError(null);
     try {
-      const res = await api.createCheckout(requiredPlan, companyId);
+      const res = await api.createCheckout(requiredPlan, companyId, annual ? "annual" : "monthly");
       setState("done");
       const sdk = (window as unknown as { iframeSdk?: { inAppPurchase?: (args: { planId: string; id: string }) => void } })
         .iframeSdk;
@@ -172,7 +172,7 @@ export default function UpgradeModal({
 
         {state === "done" ? (
           <p className="mt-4 rounded-md border border-emerald/30 bg-emerald/10 p-3 text-sm leading-relaxed text-emerald">
-            Checkout created. Complete the purchase in Whop to activate {target.label} — your waivers,
+            Checkout created. Complete the purchase in Whop to activate {target.label}. Your waivers,
             disputes, and settings stay exactly as they are.
           </p>
         ) : null}
@@ -189,7 +189,7 @@ export default function UpgradeModal({
           >
             {state === "loading"
               ? "Creating checkout…"
-              : `Upgrade to ${target.label} — $${price}${period}`}
+              : `Upgrade to ${target.label}: $${price}${period}`}
           </button>
           <button
             type="button"
@@ -200,7 +200,7 @@ export default function UpgradeModal({
           </button>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          Billed through Whop. Cancel anytime — you keep your signed waivers and dispute history. Questions:{" "}
+          Billed through Whop. Cancel anytime: you keep your signed waivers and dispute history. Questions:{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="text-ink underline underline-offset-2">
             {SUPPORT_EMAIL}
           </a>

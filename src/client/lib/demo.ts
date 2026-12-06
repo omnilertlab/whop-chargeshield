@@ -1,5 +1,5 @@
 /**
- * Demo fixtures ONLY — `/demo` never calls `/api/*`.
+ * Demo fixtures ONLY: `/demo` never calls `/api/*`.
  *
  * Clearly-labelled sample data for the four demo tabs: waiver signing,
  * an open dispute, an early warning, and a packet preview. Every demo
@@ -15,11 +15,11 @@ const daysAgo = (n: number) => new Date(now - n * 24 * 60 * 60 * 1000).toISOStri
 export const DEMO_POLICY = {
   version: "v1.2",
   hash: "sha256:9f2c41ab77e0d3b5c8a1f6e2d904b7c5a3d1f8e6b2c409d7a5f1e3c8b6a4d2",
-  title: "Refund & Access Policy — Northside Trading (sample)",
+  title: "Refund & Access Policy: Northside Trading (sample)",
   text: [
     "1. Membership grants access to the Northside Trading community, live rooms, and the full course library from the moment payment clears.",
     "2. Because access is delivered instantly and cannot be returned, membership fees are non-refundable once any gated content has been opened.",
-    "3. If you believe a charge was made in error, contact support within 7 days at hi@omnilert.tech before opening a dispute with your bank — most billing mistakes are fixed the same day.",
+    "3. If you believe a charge was made in error, contact support within 7 days at hi@omnilert.tech before opening a dispute with your bank. Most billing mistakes are fixed the same day.",
     "4. Chargebacks opened after content has been accessed may be contested with your signed waiver, your access log, and your payment receipt as evidence.",
     "5. Cancelling stops future renewals. It does not refund the current period, and it does not erase the access record for that period.",
   ].join("\n\n"),
@@ -175,11 +175,11 @@ export const DEMO_WAIVERS: Waiver[] = [
   },
 ];
 
-/** Demo dashboard numbers — labelled "Sample data" wherever shown. */
+/** Demo dashboard numbers: labelled "Sample data" wherever shown. */
 export const DEMO_DASHBOARD = {
   company: { id: "biz_demo_northside", title: "Northside Trading" },
   protected_revenue_cents: 184700,
-  /** 2 won + 1 prevented of 3 resolved → 0.667. */
+  /** 1 won + 1 prevented of 3 resolved → 0.667. */
   dispute_win_rate: 2 / 3,
   open_disputes: [DEMO_DISPUTE_URGENT, DEMO_DISPUTE_OPEN],
   resolved_disputes: [DEMO_DISPUTE_WON, DEMO_DISPUTE_PREVENTED],

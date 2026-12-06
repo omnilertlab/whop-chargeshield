@@ -14,7 +14,7 @@ import { ApiError, api, formatCount, formatMoney, PULSEKEEP_SUITE_LINE, PULSEKEE
 import { TIERS } from "../../shared/tiers";
 
 /**
- * Dispute Defense Command Center — the seller dashboard.
+ * Dispute Defense Command Center: the seller dashboard.
  * Protected Revenue + win-rate gauge on top; open disputes with live
  * countdowns; early warnings; waiver log; alert settings; suite link.
  * Live counters show honest empty states when unconnected.
@@ -115,9 +115,9 @@ export default function Dashboard({ companyId }: { companyId: string }) {
 
             <DisputeWinRateGauge
               winRate={data.dispute_win_rate}
-              won={data.open_disputes.filter((d) => d.status === "won").length}
-              lost={data.open_disputes.filter((d) => d.status === "lost").length}
-              prevented={data.open_disputes.filter((d) => d.status === "prevented").length}
+              won={data.disputes_won}
+              lost={data.disputes_lost}
+              prevented={data.disputes_prevented}
             />
 
             {/* ---- Open disputes ------------------------------------------- */}
@@ -126,7 +126,7 @@ export default function Dashboard({ companyId }: { companyId: string }) {
               {data.open_disputes.length === 0 ? (
                 <EmptyState
                   title="No disputes yet"
-                  body="No disputes yet — your signed waivers are already building your next evidence packet. When Whop reports a dispute, it lands here with its deadline counting down."
+                  body="No disputes yet. Your signed waivers are already building your next evidence packet. When Whop reports a dispute, it lands here with its deadline counting down."
                   icon={<FileText size={18} aria-hidden="true" />}
                 />
               ) : (
@@ -144,7 +144,7 @@ export default function Dashboard({ companyId }: { companyId: string }) {
               {data.alerts.length === 0 ? (
                 <EmptyState
                   title="No early warnings"
-                  body="No fraud warnings or RDR alerts right now. Early warnings arrive here first — resolving one in time can prevent a dispute and its $15 fee entirely."
+                  body="No fraud warnings or RDR alerts right now. Early warnings arrive here first. Resolving one in time can prevent a dispute and its $15 fee entirely."
                   icon={<BellRing size={18} aria-hidden="true" />}
                 />
               ) : (
@@ -173,12 +173,16 @@ export default function Dashboard({ companyId }: { companyId: string }) {
               companyId={companyId}
               plan={data.plan}
               settings={data.settings}
+              initialPrefs={data.settings.alert_prefs}
               onUpgrade={openUpgrade}
             />
 
             <p className="text-center text-xs text-muted">
               Disputes cost a $15 fee each; early fraud warnings cost $29 if unresolved. ChargeShield never
-              invents a win rate — the gauge above is null until your first dispute is decided.
+              invents a win rate.
+              {data.dispute_win_rate === null
+                ? " The gauge above is null until your first dispute is decided."
+                : null}
             </p>
           </div>
         )}

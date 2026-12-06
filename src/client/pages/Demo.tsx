@@ -107,7 +107,7 @@ export default function Demo() {
                       {shortHash(DEMO_POLICY.hash)}
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-muted">
-                      Your access is logged as proof — every page you open from here is recorded against this
+                      Your access is logged as proof: every page you open from here is recorded against this
                       signature.
                     </p>
                   </div>
@@ -132,7 +132,7 @@ export default function Demo() {
                       Sign &amp; enter
                     </button>
                     <p className="mt-2 text-xs text-muted">
-                      Demo only — this signature is stored in memory for this page load and nowhere else.
+                      Demo only: this signature is stored in memory for this page load and nowhere else.
                     </p>
                   </div>
                 )}
@@ -183,7 +183,7 @@ export default function Demo() {
               <div className="lg:col-span-2">
                 <DisputeWinRateGauge
                   winRate={DEMO_DASHBOARD.dispute_win_rate}
-                  won={2}
+                  won={1}
                   lost={1}
                   prevented={1}
                 />
@@ -218,13 +218,13 @@ export default function Demo() {
                   Why early matters
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
-                  An early fraud warning costs a $29/early-alert fee if it is not resolved in time — and it is
+                  An early fraud warning costs a $29/early-alert fee if it is not resolved in time, and it is
                   the warning shot before a full dispute and its $15 fee. ChargeShield pushes these to Discord
                   and Telegram the moment Whop reports them, with the deadline attached.
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
                   The RDR alert above was auto-refunded: the dispute never happened, and the packet was never
-                  needed. That is a prevented dispute — the best outcome in the win-rate gauge.
+                  needed. That is a prevented dispute, the best outcome in the win-rate gauge.
                 </p>
               </BentoCard>
             </div>
@@ -249,7 +249,7 @@ export default function Demo() {
         <div className="mt-10">
           <EmptyState
             title="This is sample data"
-            body="Every number on this page is a labelled demo fixture. Connect ChargeShield to your Whop hub and the same screens show your real waivers, disputes, and protected revenue — or the honest empty state when there is nothing yet."
+            body="Every number on this page is a labelled demo fixture. Connect ChargeShield to your Whop hub and the same screens show your real waivers, disputes, and protected revenue, or the honest empty state when there is nothing yet."
             icon={<FileText size={18} aria-hidden="true" />}
           />
         </div>

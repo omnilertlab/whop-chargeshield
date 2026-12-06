@@ -1,5 +1,5 @@
 /**
- * Instant skeleton loaders — shown while Experience / Dashboard / Packet
+ * Instant skeleton loaders, shown while Experience / Dashboard / Packet
  * fetch, so the page never sits on a bare "Loading…" line.
  */
 export function Skeleton({ className = "" }: { className?: string }) {

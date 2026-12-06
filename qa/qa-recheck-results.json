@@ -1,0 +1,326 @@
+[
+  {
+    "file": "cs-recheck-landing-1440x900-dark-local.png",
+    "page": "landing",
+    "viewport": "1440x900",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "dark",
+    "h1": "Every member signs before they access. Every dispute arrives with its proof already built.",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-landing-1440x900-light-local.png",
+    "page": "landing",
+    "viewport": "1440x900",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "light",
+    "h1": "Every member signs before they access. Every dispute arrives with its proof already built.",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-landing-390x844-dark-local.png",
+    "page": "landing",
+    "viewport": "390x844",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "dark",
+    "h1": "Every member signs before they access. Every dispute arrives with its proof already built.",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-landing-390x844-light-local.png",
+    "page": "landing",
+    "viewport": "390x844",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "light",
+    "h1": "Every member signs before they access. Every dispute arrives with its proof already built.",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-demo-1440x900-dark-local.png",
+    "page": "demo",
+    "viewport": "1440x900",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "dark",
+    "h1": "Live demo",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-demo-1440x900-light-local.png",
+    "page": "demo",
+    "viewport": "1440x900",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "light",
+    "h1": "Live demo",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-demo-390x844-dark-local.png",
+    "page": "demo",
+    "viewport": "390x844",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "dark",
+    "h1": "Live demo",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-demo-390x844-light-local.png",
+    "page": "demo",
+    "viewport": "390x844",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "light",
+    "h1": "Live demo",
+    "consoleErrors": [],
+    "apiCalls": [],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-experience-1440x900-dark-local.png",
+    "page": "experience",
+    "viewport": "1440x900",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "dark",
+    "h1": "One signature before you enter",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/experience/exp_demo -> pending",
+      "POST /api/experience/exp_demo/access -> pending",
+      "POST /api/experience/exp_demo/access -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-experience-1440x900-light-local.png",
+    "page": "experience",
+    "viewport": "1440x900",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "light",
+    "h1": "One signature before you enter",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/experience/exp_demo -> pending",
+      "POST /api/experience/exp_demo/access -> pending",
+      "POST /api/experience/exp_demo/access -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-experience-390x844-dark-local.png",
+    "page": "experience",
+    "viewport": "390x844",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "dark",
+    "h1": "One signature before you enter",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/experience/exp_demo -> pending",
+      "POST /api/experience/exp_demo/access -> pending",
+      "POST /api/experience/exp_demo/access -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-experience-390x844-light-local.png",
+    "page": "experience",
+    "viewport": "390x844",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "light",
+    "h1": "One signature before you enter",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/experience/exp_demo -> pending",
+      "POST /api/experience/exp_demo/access -> pending",
+      "POST /api/experience/exp_demo/access -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-dashboard-1440x900-dark-local.png",
+    "page": "dashboard",
+    "viewport": "1440x900",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "dark",
+    "h1": "Northside Trading",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo -> pending",
+      "GET /api/dashboard/biz_demo/waivers -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-dashboard-1440x900-light-local.png",
+    "page": "dashboard",
+    "viewport": "1440x900",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "light",
+    "h1": "Northside Trading",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo -> pending",
+      "GET /api/dashboard/biz_demo/waivers -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-dashboard-390x844-dark-local.png",
+    "page": "dashboard",
+    "viewport": "390x844",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "dark",
+    "h1": "Northside Trading",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo -> pending",
+      "GET /api/dashboard/biz_demo/waivers -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-dashboard-390x844-light-local.png",
+    "page": "dashboard",
+    "viewport": "390x844",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "light",
+    "h1": "Northside Trading",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo -> pending",
+      "GET /api/dashboard/biz_demo/waivers -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-packet-1440x900-dark-local.png",
+    "page": "packet",
+    "viewport": "1440x900",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "dark",
+    "h1": "Dispute $49",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open/packet -> pending",
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open -> pending",
+      "GET /api/dashboard/biz_demo -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-packet-1440x900-light-local.png",
+    "page": "packet",
+    "viewport": "1440x900",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 1440,
+    "innerW": 1440,
+    "appliedTheme": "light",
+    "h1": "Dispute $49",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open/packet -> pending",
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open -> pending",
+      "GET /api/dashboard/biz_demo -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-packet-390x844-dark-local.png",
+    "page": "packet",
+    "viewport": "390x844",
+    "theme": "dark",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "dark",
+    "h1": "Dispute $49",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open/packet -> pending",
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open -> pending",
+      "GET /api/dashboard/biz_demo -> pending"
+    ],
+    "emDashCount": 0
+  },
+  {
+    "file": "cs-recheck-packet-390x844-light-local.png",
+    "page": "packet",
+    "viewport": "390x844",
+    "theme": "light",
+    "overflowX": false,
+    "scrollW": 390,
+    "innerW": 390,
+    "appliedTheme": "light",
+    "h1": "Dispute $49",
+    "consoleErrors": [],
+    "apiCalls": [
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open/packet -> pending",
+      "GET /api/dashboard/biz_demo/disputes/dspt_demo_open -> pending",
+      "GET /api/dashboard/biz_demo -> pending"
+    ],
+    "emDashCount": 0
+  }
+]

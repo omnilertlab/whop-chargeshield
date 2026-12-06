@@ -1,10 +1,10 @@
 /**
- * Plain-language maps for Whop dispute data. No invented copy — labels
+ * Plain-language maps for Whop dispute data. No invented copy: labels
  * describe what Whop reports; the 12-value reason enum and 9-value
  * status enum are the contract values, verbatim.
  */
 
-/** Whop dispute status — 9 values (contract). */
+/** Whop dispute status: 9 values (contract). */
 export type DisputeStatus =
   | "needs_response"
   | "warning_needs_response"
@@ -16,7 +16,7 @@ export type DisputeStatus =
   | "prevented"
   | "warning_closed";
 
-/** Whop dispute reason — 12 values (contract). */
+/** Whop dispute reason: 12 values (contract). */
 export type DisputeReason =
   | "fraudulent"
   | "unrecognized"
@@ -33,9 +33,9 @@ export type DisputeReason =
 
 export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
   needs_response: "Needs response",
-  warning_needs_response: "Warning — needs response",
+  warning_needs_response: "Warning: needs response",
   under_review: "Under review",
-  warning_under_review: "Warning — under review",
+  warning_under_review: "Warning: under review",
   generating_response: "Generating response",
   won: "Won",
   lost: "Lost",
@@ -43,7 +43,7 @@ export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
   warning_closed: "Warning closed",
 };
 
-/** Terminal (resolved) statuses — the win-rate denominator. */
+/** Terminal (resolved) statuses: the win-rate denominator. */
 export const RESOLVED_STATUSES: DisputeStatus[] = ["won", "lost", "prevented"];
 
 /** Statuses that still need the seller to act before the deadline. */

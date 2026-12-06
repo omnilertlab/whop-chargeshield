@@ -49,7 +49,7 @@ const PLAN_FEATURES: Record<Plan, string[]> = {
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What does ChargeShield actually do when a dispute lands?",
-    a: "It hands you a finished evidence packet: the member's signed waiver (policy version + hash + timestamp), their access-activity log proving they used what they paid for, and the billing receipt. You review it, stage any extra evidence, and submit it to Whop — instead of starting from a blank form with hours on the clock.",
+    a: "It hands you a finished evidence packet: the member's signed waiver (policy version + hash + timestamp), their access-activity log proving they used what they paid for, and the billing receipt. You review it, stage any extra evidence, and submit it to Whop, instead of starting from a blank form with hours on the clock.",
   },
   {
     q: "What does a dispute cost me?",
@@ -61,11 +61,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do members have to sign anything?",
-    a: "Yes — that is the point. Before a member can access your hub, they read your refund and access policy and sign it. The signature, the policy version, and the exact time are stored, and every later page view and content open is logged as proof.",
+    a: "Yes, that is the point. Before a member can access your hub, they read your refund and access policy and sign it. The signature, the policy version, and the exact time are stored, and every later page view and content open is logged as proof.",
   },
   {
     q: "Does ChargeShield write the dispute response for me?",
-    a: "No. ChargeShield assembles the evidence — waiver, access log, billing — and you decide what to submit. It never writes AI letters or claims a win rate it cannot prove.",
+    a: "No. ChargeShield assembles the evidence (waiver, access log, billing), and you decide what to submit. It never writes AI letters or claims a win rate it cannot prove.",
   },
   {
     q: "What happens on the Free plan?",
@@ -99,7 +99,7 @@ export default function Landing() {
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
               ChargeShield gates your hub behind a signed refund-policy waiver, logs every member&apos;s
-              access as proof, and warns you the moment a dispute or early fraud warning appears — so the
+              access as proof, and warns you the moment a dispute or early fraud warning appears, so the
               response is ready before the deadline is.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -119,7 +119,7 @@ export default function Landing() {
               </a>
             </div>
             <p className="tnum mt-4 text-xs text-muted">
-              $15/dispute fee · $29/early-alert fee · 1% dispute-rate threshold — the real numbers, up front.
+              $15/dispute fee · $29/early-alert fee · 1% dispute-rate threshold: the real numbers, up front.
             </p>
           </div>
 
@@ -142,7 +142,7 @@ export default function Landing() {
               <h2 className="mt-3 text-base font-semibold">2 · The proof</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Every page view and content open is logged. When a member claims they never got what they paid
-                for, the log says otherwise — with dates.
+                for, the log says otherwise, with dates.
               </p>
             </BentoCard>
             <BentoCard className="animate-fade-up">
@@ -152,7 +152,7 @@ export default function Landing() {
               <h2 className="mt-3 text-base font-semibold">3 · The warning</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Early fraud warnings and new disputes hit Discord and Telegram instantly, with the evidence
-                deadline counting down — not discovered days later.
+                deadline counting down, not discovered days later.
               </p>
             </BentoCard>
             <BentoCard className="animate-fade-up">
@@ -177,7 +177,7 @@ export default function Landing() {
                 <SampleBadge />
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Protected revenue is the membership revenue covered by a signed waiver — money where a dispute
+                Protected revenue is the membership revenue covered by a signed waiver: money where a dispute
                 arrives with its proof already built. It is counted from real signed waivers and real payments,
                 never estimated. Below is what the dashboard shows, using sample data.
               </p>
@@ -212,7 +212,7 @@ export default function Landing() {
                 <SampleBadge />
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                This is the open dispute from the demo. The countdown is live — under 24 hours it turns rose.
+                This is the open dispute from the demo. The countdown is live. Under 24 hours it turns rose.
               </p>
               <div className="mt-4 rounded-lg border border-hairline bg-canvas p-3.5">
                 <div className="flex items-center justify-between gap-2">
@@ -228,7 +228,7 @@ export default function Landing() {
                   <Countdown dueAt={DEMO_DISPUTE_OPEN.evidence_due_at} />
                 </div>
                 <p className="tnum mt-2 text-xs text-muted">
-                  +{formatMoney(DEMO_DISPUTE_OPEN.fee)} fee if it is lost — the packet for this dispute is
+                  +{formatMoney(DEMO_DISPUTE_OPEN.fee)} fee if it is lost. The packet for this dispute is
                   already assembled in the demo.
                 </p>
               </div>
@@ -261,7 +261,7 @@ export default function Landing() {
                 annual ? "border-emerald/40 bg-emerald/10 text-emerald" : "border-hairline text-muted"
               }`}
             >
-              Annual <span className="tnum text-xs">— save 2 months</span>
+              Annual <span className="tnum text-xs">(save 2 months)</span>
             </button>
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -329,7 +329,7 @@ export default function Landing() {
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            ChargeShield by OmniLertLab — signed waivers, access proof, and early-warning dispute alerts for
+            ChargeShield by OmniLertLab: signed waivers, access proof, and early-warning dispute alerts for
             Whop sellers.
           </p>
           <div className="flex flex-wrap items-center gap-4">

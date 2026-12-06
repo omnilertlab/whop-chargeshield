@@ -143,7 +143,7 @@ export async function buildPacket(
 }
 
 function esc(value: string | null | undefined): string {
-  if (value === null || value === undefined) return "—";
+  if (value === null || value === undefined) return "Not recorded";
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -164,13 +164,13 @@ export function renderPacketHtml(packet: Packet): string {
     .map((e) => `<tr><td>${esc(e.at)}</td><td>${esc(e.type)}</td></tr>`)
     .join("\n");
   const waiverBlock = w
-    ? `<p><strong>${esc(w.member_display)}</strong> (${esc(w.member_email)}) signed policy v${esc(w.policy_version)} on ${esc(w.accepted_at ?? w.created_at)}.<br/>Policy hash: <code>${esc(w.policy_hash)}</code> · Membership: ${esc(w.membership_id ?? "—")}</p>`
+    ? `<p><strong>${esc(w.member_display)}</strong> (${esc(w.member_email)}) signed policy v${esc(w.policy_version)} on ${esc(w.accepted_at ?? w.created_at)}.<br/>Policy hash: <code>${esc(w.policy_hash)}</code> · Membership: ${esc(w.membership_id ?? "Not recorded")}</p>`
     : `<p>No signed waiver on file for this buyer.</p>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>ChargeShield evidence packet — ${esc(d.id)}</title>
+<title>ChargeShield evidence packet: ${esc(d.id)}</title>
 <style>
   body { font-family: system-ui, -apple-system, sans-serif; color: #111; background: #fff; margin: 40px; line-height: 1.5; }
   h1 { font-size: 20px; margin-bottom: 4px; }
@@ -190,7 +190,7 @@ export function renderPacketHtml(packet: Packet): string {
 <h2>1. Dispute summary</h2>
 <p>Status: <strong>${esc(d.status)}</strong> · Amount: <strong>${esc(money(d.amount, d.currency))}</strong> · Fee: ${esc(money(d.fee, d.currency))}<br/>
 Reason: ${esc(d.reason ?? "unknown")}${d.reason_code ? ` (${esc(d.reason_code)})` : ""} · Evidence due: ${esc(d.evidence_due_at ?? "No deadline reported")}<br/>
-Buyer: ${esc(d.buyer?.name ?? d.buyer?.email ?? "unknown")} · Product: ${esc(d.product_id ?? "—")} · Filed: ${esc(d.created_at)}</p>
+Buyer: ${esc(d.buyer?.name ?? d.buyer?.email ?? "unknown")} · Product: ${esc(d.product_id ?? "Not recorded")} · Filed: ${esc(d.created_at)}</p>
 
 <h2>2. Signed waiver</h2>
 ${waiverBlock}
@@ -199,8 +199,8 @@ ${waiverBlock}
 ${packet.access_events.length > 0 ? `<table><thead><tr><th>When</th><th>Event</th></tr></thead><tbody>${rows}</tbody></table>` : "<p>No access events recorded for this buyer.</p>"}
 
 <h2>4. Billing receipt</h2>
-<p>Amount: ${esc(money(packet.billing.amount_cents, d.currency))} · Payment: ${esc(packet.billing.payment_id ?? "—")}<br/>
-Card: ${esc(packet.billing.card_brand ?? "—")} ${packet.billing.card_last4 ? `•• ${esc(packet.billing.card_last4)}` : ""} · Processor: ${esc(packet.billing.processor ?? "—")} · Paid at: ${esc(packet.billing.paid_at ?? "not reported by Whop")}</p>
+<p>Amount: ${esc(money(packet.billing.amount_cents, d.currency))} · Payment: ${esc(packet.billing.payment_id ?? "Not recorded")}<br/>
+Card: ${esc(packet.billing.card_brand ?? "Not recorded")} ${packet.billing.card_last4 ? `•• ${esc(packet.billing.card_last4)}` : ""} · Processor: ${esc(packet.billing.processor ?? "Not recorded")} · Paid at: ${esc(packet.billing.paid_at ?? "not reported by Whop")}</p>
 
 <h2>5. Terms &amp; policy (v${esc(packet.terms.policy_version)})</h2>
 <p>Policy hash: <code>${esc(packet.terms.policy_hash)}</code></p>

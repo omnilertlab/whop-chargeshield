@@ -7,12 +7,12 @@ import { ApiError, api, formatDateTime, shortHash, type ExperienceResponse } fro
 import { accessEventLabel } from "../lib/disputes";
 
 /**
- * Member waiver gate — the Experience view inside a Whop hub.
+ * Member waiver gate: the Experience view inside a Whop hub.
  *
  * Flow: GET /api/experience/:id → gate_view + page_view on load → member
  * reads the policy → single accept action → POST waiver → gate_accept.
  * Day-0 safe: an unmapped experience_id renders fully (no error, no
- * setup card) — the server returns day0 with the default policy.
+ * setup card): the server returns day0 with the default policy.
  * is_admin is informational only and never gates this UI (contract gap #8).
  */
 export default function Experience({ experienceId }: { experienceId: string }) {
@@ -44,7 +44,7 @@ export default function Experience({ experienceId }: { experienceId: string }) {
     };
   }, [experienceId]);
 
-  // Access logging — fire-and-forget: a logging failure must never block
+  // Access logging: fire-and-forget: a logging failure must never block
   // the member. gate_view on render, page_view on each page load.
   useEffect(() => {
     if (!data || loggedRef.current) return;
@@ -105,20 +105,20 @@ export default function Experience({ experienceId }: { experienceId: string }) {
             <header>
               <p className="inline-flex items-center gap-1.5 rounded-full border border-emerald/30 bg-emerald/10 px-3 py-1 text-xs font-medium text-emerald">
                 <ShieldCheck size={13} aria-hidden="true" />
-                {data.company_title ?? "ChargeShield"} — member access
+                {data.company_title ?? "ChargeShield"}: member access
               </p>
               <h1 className="mt-4 text-2xl font-semibold tracking-tight">
                 {data.waiver?.status === "signed" ? "You are signed in" : "One signature before you enter"}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 {data.waiver?.status === "signed"
-                  ? "Your waiver is on file. Your access is logged as proof — that record is what protects the seller if a dispute ever opens on your membership."
-                  : "This hub asks every member to sign its refund and access policy before entering. It takes a minute, and it is the proof that protects the seller — and the community — if a payment is ever disputed."}
+                  ? "Your waiver is on file. Your access is logged as proof. That record is what protects the seller if a dispute ever opens on your membership."
+                  : "This hub asks every member to sign its refund and access policy before entering. It takes a minute, and it is the proof that protects the seller and the community if a payment is ever disputed."}
               </p>
               {data.day0 ? (
                 <p className="mt-3 rounded-lg border border-hairline bg-surface p-3 text-sm text-muted">
                   This hub was just connected to ChargeShield. The policy below is the default until the seller
-                  sets their own — your signature still counts.
+                  sets their own, your signature still counts.
                 </p>
               ) : null}
             </header>
@@ -143,7 +143,7 @@ export default function Experience({ experienceId }: { experienceId: string }) {
                     Signed {formatDateTime(data.waiver.accepted_at)} · policy {data.waiver.policy_version}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
-                    Your access is logged as proof — every page you open here is recorded against this
+                    Your access is logged as proof: every page you open here is recorded against this
                     signature.
                   </p>
                 </div>
@@ -183,7 +183,7 @@ export default function Experience({ experienceId }: { experienceId: string }) {
                   Your access log
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  This is the proof attached to your waiver — the same record the seller submits if a dispute
+                  This is the proof attached to your waiver, the same record the seller submits if a dispute
                   opens.
                 </p>
                 <ol className="mt-3 space-y-1.5">

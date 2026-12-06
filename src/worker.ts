@@ -65,8 +65,11 @@ import {
   OPEN_STATUSES,
   patchDisputeEvidence,
   submitDisputeToWhop,
+  uploadDisputeEvidence,
+  UploadEvidenceError,
   WhopApiError,
   WhopNotConfigured,
+  type UploadEvidenceFile,
 } from "./server/disputes";
 import { buildPacket, renderPacketHtml } from "./server/packet";
 import { handleWebhook } from "./server/webhooks";
@@ -428,10 +431,25 @@ export function createApp(deps: AppDeps = {}): Hono<{ Bindings: Env }> {
     const scope = await resolveExperienceScope(c, experienceId, deps, auth.userId);
     const companyId = scope.kind === "company" ? scope.companyId : null;
 
+    // QA D-5: waiver POST is idempotent per (experience_id, user_id,
+    // policy_version). A second accept of the same policy version
+    // returns the existing signed waiver (200) instead of inserting a
+    // duplicate row and a duplicate gate_accept event. A new policy
+    // version still signs fresh. The Free-cap check below is skipped
+    // for the already-signed member either way.
+    const existingSigned = await getWaiverForMember(c.env.DB, experienceId, auth.userId);
+    if (
+      existingSigned &&
+      existingSigned.status === "signed" &&
+      existingSigned.policy_version === policy.version
+    ) {
+      return c.json({ ok: true, waiver: waiverToApi(existingSigned) }, 200);
+    }
+
     // Free tier: 50 active members on the waiver gate. A member who
     // already signed is never blocked by the cap (re-sign is free).
     if (companyId) {
-      const existing = await getWaiverForMember(c.env.DB, experienceId, auth.userId);
+      const existing = existingSigned;
       if (!existing || existing.status !== "signed") {
         if (!(await canTrackNewMember(c.env.DB, companyId))) {
           return jsonError(402, { error: "tier_limit", upgrade: "pro" });
@@ -503,7 +521,9 @@ export function createApp(deps: AppDeps = {}): Hono<{ Bindings: Env }> {
     if (!company) {
       company = await upsertCompany(c.env.DB, { id: companyId, slug: slugify(companyId), title: companyId });
     }
-    const plan = (company.plan ?? "free") as Plan;
+    // QA D-2: the effective plan, not the stored one — a paid
+    // entitlement past its current_period_end reads as Free.
+    const plan = await getCompanyPlan(c.env.DB, companyId);
 
     // Fresh-install activation: list the account's experiences and cache
     // every mapping the list returns (public hubs only — gated hubs link
@@ -635,7 +655,12 @@ export function createApp(deps: AppDeps = {}): Hono<{ Bindings: Env }> {
         )
       : all;
     const csvCell = (v: string | number | null): string => {
-      const s = v === null || v === undefined ? "" : String(v);
+      let s = v === null || v === undefined ? "" : String(v);
+      // QA D-6: neutralize CSV formula injection. Member-controlled
+      // display/email values starting with =, +, -, @, tab, or
+      // carriage return are prefixed with a single quote so a
+      // spreadsheet opens them as text, never as a formula.
+      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
       return `"${s.replace(/"/g, '""')}"`;
     };
     const lines = [
@@ -839,6 +864,55 @@ export function createApp(deps: AppDeps = {}): Hono<{ Bindings: Env }> {
       const saved = await persistWhopDispute(c.env.DB, companyId, normalized, row.raw_json, row.evidence_json);
       return c.json({ ok: true, dispute: disputeRowToApi(saved) });
     } catch (err) {
+      const resp = whopErrorToResponse(err);
+      if (resp) return resp;
+      throw err;
+    }
+  });
+
+  // QA D-3: expose the evidence-upload endpoint (validation doc §2:
+  // POST /disputes/{id}/upload_evidence, ≤10 docs, 10 MB each,
+  // 25 MB total; pdf/json/jpeg/png/webp). Same admin + Pro/Scale
+  // guard as stage/submit/accept; returns {ok:true, dispute}. The
+  // live Whop path is unverified until the Whop app exists (no API
+  // key yet); the route's auth/gating/validation are covered by a
+  // mocked-fetch test.
+  app.post("/api/dashboard/:companyId/disputes/:disputeId/upload_evidence", async (c) => {
+    const companyId = c.req.param("companyId");
+    const disputeId = c.req.param("disputeId");
+    const guarded = await guardDisputeAction(c, companyId, disputeId);
+    if (guarded instanceof Response) return guarded;
+    const { row } = guarded;
+    if (row.evidence_editable === 0) {
+      return jsonError(400, { error: "evidence_locked", message: "This dispute's evidence can no longer be edited." });
+    }
+    let form: FormData;
+    try {
+      form = await c.req.formData();
+    } catch {
+      return jsonError(400, { error: "invalid_evidence", message: "Send evidence documents as multipart form data." });
+    }
+    const parts = form.getAll("documents");
+    const files: UploadEvidenceFile[] = [];
+    for (const part of parts) {
+      if (typeof part === "string") {
+        return jsonError(400, { error: "invalid_evidence", message: "Evidence documents must be files, not text fields." });
+      }
+      files.push({
+        name: part.name || "evidence",
+        type: part.type,
+        size: part.size,
+        bytes: await part.arrayBuffer(),
+      });
+    }
+    try {
+      const normalized = await uploadDisputeEvidence(c.env, disputeId, files, deps.fetchFn);
+      const saved = await persistWhopDispute(c.env.DB, companyId, normalized, row.raw_json, row.evidence_json);
+      return c.json({ ok: true, dispute: disputeRowToApi(saved) });
+    } catch (err) {
+      if (err instanceof UploadEvidenceError) {
+        return jsonError(400, { error: "invalid_evidence", message: err.message });
+      }
       const resp = whopErrorToResponse(err);
       if (resp) return resp;
       throw err;

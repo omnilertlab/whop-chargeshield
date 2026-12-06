@@ -14,12 +14,15 @@ import {
   sendLifecycleAlert,
 } from "./alerts";
 import {
+  backfillWaiverMembershipId,
   getAlertSettings,
   getCompanyById,
   getCompanyPlan,
+  getEntitlement,
   nowIso,
   parseAlertPrefs,
   slugify,
+  updateEntitlementPeriodEnd,
   upsertCompany,
   upsertDispute,
   upsertDisputeAlert,
@@ -411,11 +414,56 @@ export async function processWebhookEvent(
       return;
     }
     case "member.created":
-    case "member.updated":
-    case "membership.created":
-    case "membership.updated": {
+    case "member.updated": {
       // Mapping + Day-0 attach already done above (experience_id present).
-      // Nothing else to store: waivers/access events are member-driven.
+      // NOTE (QA D-4, verified against the live Whop docs 6 Dec 2026):
+      // member.created/updated data is a Member object (data.id is
+      // "mber_...", data.user.id is "user_..."). It carries NO
+      // membership id, so it cannot backfill waiver membership_id —
+      // and the mber_ id must NOT be stored as a membership id. The
+      // backfill lives on the membership.* events below, whose data.id
+      // is the "mem_..." membership id. Nothing else to store here:
+      // waivers/access events are member-driven.
+      return;
+    }
+    case "membership.created":
+    case "membership.updated":
+    case "membership.activated": {
+      // Mapping + Day-0 attach already done above (experience_id present).
+      // QA D-4 backfill: membership payloads carry data.id = "mem_..."
+      // and data.user_id. Stamp it onto that user's company-scoped
+      // waivers so the evidence packet can print a real membership id
+      // instead of null. A member can hold several memberships; the
+      // latest webhook wins for their waivers in this company.
+      if (accountId) {
+        const membershipId = asString(data.id);
+        const memberUserId = asString(data.user_id);
+        if (membershipId && memberUserId) {
+          await backfillWaiverMembershipId(env.DB, accountId, memberUserId, membershipId);
+        }
+      }
+      // QA D-2: a membership set to cancel at period end keeps its
+      // paid plan until current_period_end, then the read-time expiry
+      // check in getEffectivePlan downgrades it to Free. Record the
+      // period end the payload carries so the expiry has a real date.
+      // A membership.updated with status canceled/expired is the
+      // period-end cancel landing: end the entitlement at the period
+      // end the payload carries, or now when it carries none.
+      if (accountId) {
+        const entitlement = await getEntitlement(env.DB, accountId);
+        if (entitlement && entitlement.plan !== "free") {
+          const periodEnd = asString(data.current_period_end);
+          const status = asString(data.status);
+          if (type === "membership.updated" && data.cancel_at_period_end === true && periodEnd) {
+            await updateEntitlementPeriodEnd(env.DB, accountId, periodEnd, now);
+          } else if (
+            type === "membership.updated" &&
+            (status === "canceled" || status === "expired")
+          ) {
+            await updateEntitlementPeriodEnd(env.DB, accountId, periodEnd ?? now, now);
+          }
+        }
+      }
       return;
     }
     case "dispute.created":
@@ -500,9 +548,32 @@ export async function processWebhookEvent(
     case "payment.created":
     case "payment.authorized":
     case "payment.pending":
-    case "payment.canceled":
       // Receipt only — no dispute row.
       return;
+    case "payment.canceled":
+    case "membership.canceled": {
+      // QA D-2: a cancellation ends the paid entitlement at the end
+      // of its current period, never immediately. Record the period
+      // end the payload carries (payment: current_period_end when
+      // present; membership: current_period_end). With no period-end
+      // timestamp in the payload the stored period end is left
+      // untouched: the paid period is never shortened on a guess, and
+      // the read-time expiry check in getEffectivePlan still
+      // downgrades the company to Free once that period has passed.
+      // (DECISIONS D5: no dedicated membership cancel event exists in
+      // v1; membership.canceled is handled defensively here in case
+      // one ever arrives, and membership.updated is the real signal.)
+      if (accountId) {
+        const entitlement = await getEntitlement(env.DB, accountId);
+        if (entitlement && entitlement.plan !== "free") {
+          const periodEnd = asString(data.current_period_end);
+          if (periodEnd) {
+            await updateEntitlementPeriodEnd(env.DB, accountId, periodEnd, now);
+          }
+        }
+      }
+      return;
+    }
     default:
       // Unknown types → 200, receipt stored, ignored.
       return;

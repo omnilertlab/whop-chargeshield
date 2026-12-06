@@ -2,7 +2,7 @@ import { formatDateTime, formatMoney, getCardLabel, shortHash, type PacketRespon
 import { accessEventLabel } from "../lib/disputes";
 
 /**
- * Printable evidence bundle — the packet the seller submits to Whop.
+ * Printable evidence bundle: the packet the seller submits to Whop.
  * Sections: dispute summary, signed waiver, access-activity log, billing
  * receipt, terms + policy. Print rules live in styles.css (@media print):
  * the app chrome hides, only this bundle prints.
@@ -18,17 +18,17 @@ export default function EvidencePacket({ packet }: { packet: PacketResponse }) {
       : null,
   );
   const billingAmount =
-    typeof billing.amount_cents === "number" ? formatMoney(billing.amount_cents, dispute.currency) : "—";
-  const billingPaidAt = typeof billing.paid_at === "string" ? formatDateTime(billing.paid_at) : "—";
-  const billingPaymentId = typeof billing.payment_id === "string" ? billing.payment_id : dispute.payment?.id ?? "—";
-  const billingProcessor = typeof billing.processor === "string" ? billing.processor : dispute.payment?.processor ?? "—";
+    typeof billing.amount_cents === "number" ? formatMoney(billing.amount_cents, dispute.currency) : "n/a";
+  const billingPaidAt = typeof billing.paid_at === "string" ? formatDateTime(billing.paid_at) : "n/a";
+  const billingPaymentId = typeof billing.payment_id === "string" ? billing.payment_id : dispute.payment?.id ?? "n/a";
+  const billingProcessor = typeof billing.processor === "string" ? billing.processor : dispute.payment?.processor ?? "n/a";
 
   return (
     <article className="print-page edge-highlight rounded-xl border border-hairline bg-surface p-5 sm:p-6">
       <header className="print-section border-b border-hairline pb-4">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">ChargeShield evidence packet</p>
         <h2 className="mt-1 text-xl font-semibold text-ink">
-          Dispute {dispute.id} — {formatMoney(dispute.amount, dispute.currency)}
+          Dispute {dispute.id}: {formatMoney(dispute.amount, dispute.currency)}
         </h2>
         <p className="tnum mt-1 text-sm text-muted">
           Opened {formatDateTime(dispute.created_at)}
@@ -41,12 +41,12 @@ export default function EvidencePacket({ packet }: { packet: PacketResponse }) {
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
           <PacketField label="Status" value={dispute.status.replaceAll("_", " ")} />
           <PacketField label="Reason" value={dispute.reason.replaceAll("_", " ")} />
-          <PacketField label="Reason code" value={dispute.reason_code ?? "—"} />
+          <PacketField label="Reason code" value={dispute.reason_code ?? "n/a"} />
           <PacketField label="Amount" value={formatMoney(dispute.amount, dispute.currency)} />
           <PacketField label="Fee" value={formatMoney(dispute.fee, dispute.currency)} />
-          <PacketField label="Buyer" value={dispute.buyer?.name ?? dispute.buyer?.email ?? "—"} />
-          <PacketField label="Card" value={card ?? "—"} />
-          <PacketField label="Product" value={dispute.product_id ?? "—"} />
+          <PacketField label="Buyer" value={dispute.buyer?.name ?? dispute.buyer?.email ?? "n/a"} />
+          <PacketField label="Card" value={card ?? "n/a"} />
+          <PacketField label="Product" value={dispute.product_id ?? "n/a"} />
         </dl>
       </section>
 
@@ -83,7 +83,7 @@ export default function EvidencePacket({ packet }: { packet: PacketResponse }) {
           </ol>
         )}
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          These events prove the member saw the waiver gate, signed it, and opened gated content — the core of
+          These events prove the member saw the waiver gate, signed it, and opened gated content, the core of
           a “product received / service used” response.
         </p>
       </section>
@@ -94,7 +94,7 @@ export default function EvidencePacket({ packet }: { packet: PacketResponse }) {
           <PacketField label="Payment" value={billingPaymentId} />
           <PacketField label="Amount" value={billingAmount} />
           <PacketField label="Paid at" value={billingPaidAt} />
-          <PacketField label="Card" value={card ?? "—"} />
+          <PacketField label="Card" value={card ?? "n/a"} />
           <PacketField label="Processor" value={billingProcessor} />
         </dl>
       </section>
@@ -102,7 +102,7 @@ export default function EvidencePacket({ packet }: { packet: PacketResponse }) {
       <section className="print-section print-page-break mt-6 border-t border-hairline pt-5">
         <h3 className="text-sm font-semibold text-ink">5 · Terms &amp; policy in force</h3>
         <p className="tnum mt-2 text-sm text-muted">
-          Policy {policy.version ?? "—"} · hash {shortHash(policy.hash)}
+          Policy {policy.version ?? "n/a"} · hash {shortHash(policy.hash)}
         </p>
         {terms.title ? <p className="mt-3 text-sm font-medium text-ink">{terms.title}</p> : null}
         {terms.text ? (

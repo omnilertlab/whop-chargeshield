@@ -8,7 +8,7 @@ import { Skeleton } from "./Skeleton";
 /**
  * Signed-waiver log with search + CSV export.
  * Search matches member_display or member_email (case-insensitive
- * substring, server-side). CSV is Scale only — Free/Pro see the upgrade
+ * substring, server-side). CSV is Scale only. Free/Pro see the upgrade
  * path instead of a dead button.
  */
 export default function WaiverLog({
@@ -58,7 +58,7 @@ export default function WaiverLog({
 
   async function exportCsv() {
     if (!csvAllowed(plan)) {
-      onUpgrade("scale", "CSV export of your signed-waiver log is a Scale feature — the full audit trail, ready for your records or your accountant.");
+      onUpgrade("scale", "CSV export of your signed-waiver log is a Scale feature. The full audit trail, ready for your records or your accountant.");
       return;
     }
     setExporting(true);
@@ -127,7 +127,7 @@ export default function WaiverLog({
       ) : waivers.length === 0 ? (
         <EmptyState
           title="No waivers yet"
-          body="No signed waivers match. Every member who signs the gate appears here with their policy version, hash, and timestamp — your proof for the next dispute."
+          body="No signed waivers match. Every member who signs the gate appears here with their policy version, hash, and timestamp: your proof for the next dispute."
         />
       ) : (
         <ul className="space-y-2">

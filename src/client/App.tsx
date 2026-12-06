@@ -13,7 +13,7 @@ import DisputePacket from "./pages/DisputePacket";
  *   /dashboard/:id/disputes/:disputeId → DisputePacket (printable evidence packet)
  *
  * BACKEND-OWNED SHELL: the Design Director owns src/client/pages/** and
- * src/client/components/** — the placeholder pages below are minimal stubs
+ * src/client/components/**: the placeholder pages below are minimal stubs
  * so the build works; Design replaces them with the real pages.
  */
 export function navigate(path: string) {

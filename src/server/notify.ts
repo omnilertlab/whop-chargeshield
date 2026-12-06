@@ -61,23 +61,18 @@ function validateAlertPrefs(prefs: unknown): AlertPrefs | null {
     throw new AlertSettingsError(400, "alert_prefs must be an object.");
   }
   const p = prefs as Partial<AlertPrefs>;
+  // NOTE (QA D-1): there is deliberately no deadline_reminder_hours
+  // here. Deadline alerts are event-driven only (instant alerts on
+  // dispute_alert.created / dispute.created + live in-dashboard
+  // countdowns); zero cron triggers are allowed, so a scheduled
+  // reminder can never fire. An old stored field of that name is
+  // silently dropped on save.
   const out: AlertPrefs = {
     dispute_alerts_enabled:
       p.dispute_alerts_enabled === undefined ? true : p.dispute_alerts_enabled === true,
     dispute_created_enabled:
       p.dispute_created_enabled === undefined ? true : p.dispute_created_enabled === true,
-    deadline_reminder_hours: Array.isArray(p.deadline_reminder_hours)
-      ? p.deadline_reminder_hours.filter(
-          (h) => typeof h === "number" && Number.isFinite(h) && h > 0 && h <= 720,
-        )
-      : [72, 24, 6],
   };
-  if (out.deadline_reminder_hours.length === 0) {
-    throw new AlertSettingsError(400, "deadline_reminder_hours must contain at least one hour value.");
-  }
-  if (out.deadline_reminder_hours.length > 10) {
-    throw new AlertSettingsError(400, "deadline_reminder_hours has too many entries (max 10).");
-  }
   return out;
 }
 
@@ -117,7 +112,7 @@ export async function saveAlertSettings(
         : 0;
   const prefsJson = prefs
     ? JSON.stringify(prefs)
-    : (existing?.prefs_json ?? JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: true, deadline_reminder_hours: [72, 24, 6] }));
+    : (existing?.prefs_json ?? JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: true }));
   await db
     .prepare(
       "INSERT OR REPLACE INTO alert_settings (company_id, discord_webhook_url, telegram_enabled, prefs_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -136,7 +131,7 @@ export function formatMoney(cents: number | null | undefined, currency = "usd"):
 
 export function formatDisputeTelegram(companyTitle: string, dispute: DisputeRow): string {
   const lines = [
-    "[WHOP] ChargeShield — new dispute",
+    "[WHOP] ChargeShield: new dispute",
     companyTitle,
     `Dispute: ${dispute.id}`,
     `Amount: ${formatMoney(dispute.amount_cents, dispute.currency)} · Fee: ${formatMoney(dispute.fee_cents, dispute.currency)}`,
@@ -152,7 +147,7 @@ export function formatDisputeTelegram(companyTitle: string, dispute: DisputeRow)
 
 export function formatAlertTelegram(companyTitle: string, alert: DisputeAlertRow): string {
   const lines = [
-    "[WHOP] ChargeShield — early fraud warning",
+    "[WHOP] ChargeShield: early fraud warning",
     companyTitle,
     `Alert: ${alert.id}`,
     `Type: ${alert.type}${alert.source ? ` (${alert.source})` : ""}`,
@@ -168,7 +163,7 @@ export function formatAlertTelegram(companyTitle: string, alert: DisputeAlertRow
 
 export function formatDisputeDiscord(companyTitle: string, dispute: DisputeRow): Record<string, unknown> {
   return {
-    content: `[WHOP] ChargeShield — new dispute · ${companyTitle}`,
+    content: `[WHOP] ChargeShield: new dispute · ${companyTitle}`,
     embeds: [
       {
         title: `Dispute ${dispute.id}`,
@@ -192,7 +187,7 @@ export function formatDisputeDiscord(companyTitle: string, dispute: DisputeRow):
 
 export function formatAlertDiscord(companyTitle: string, alert: DisputeAlertRow): Record<string, unknown> {
   return {
-    content: `[WHOP] ChargeShield — early fraud warning · ${companyTitle}`,
+    content: `[WHOP] ChargeShield: early fraud warning · ${companyTitle}`,
     embeds: [
       {
         title: `Early warning ${alert.id}`,

@@ -212,9 +212,9 @@ export default function DisputePacket({ companyId, disputeId }: { companyId: str
                 Stage extra evidence
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted">
-                Add anything the packet does not already prove — a support thread, a delivery record, the
+                Add anything the packet does not already prove: a support thread, a delivery record, the
                 member&apos;s own words. Staging saves it to the dispute; submit sends the whole packet to
-                Whop. {uploadAllowed ? "" : "Full packets and Whop evidence uploads are Pro — the Free plan previews the packet only."}
+                Whop. {uploadAllowed ? "" : "Full packets and Whop evidence uploads are Pro. The Free plan previews the packet only."}
               </p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {EVIDENCE_FIELDS.map((f) => (
@@ -248,7 +248,7 @@ export default function DisputePacket({ companyId, disputeId }: { companyId: str
               </div>
               {stageSaved ? (
                 <p className="mt-4 flex items-center gap-1.5 rounded-md border border-emerald/30 bg-emerald/10 p-3 text-sm text-emerald">
-                  <Check size={14} aria-hidden="true" /> Evidence staged — saved to this dispute.
+                  <Check size={14} aria-hidden="true" /> Evidence staged: saved to this dispute.
                 </p>
               ) : null}
               {stageError ? (
@@ -318,7 +318,7 @@ export default function DisputePacket({ companyId, disputeId }: { companyId: str
                   </>
                 ) : stageState === "accepted" ? (
                   <p className="flex items-center gap-1.5 rounded-md border border-rose/30 bg-rose/10 px-3 py-2 text-sm text-rose">
-                    Dispute accepted — the amount and $15 fee are lost.
+                    Dispute accepted. The amount and $15 fee are lost.
                   </p>
                 ) : (
                   <button
@@ -342,7 +342,7 @@ export default function DisputePacket({ companyId, disputeId }: { companyId: str
                 </button>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-muted">
-                Accepting concedes the dispute — the amount plus the $15 fee are lost. Only accept when the
+                Accepting concedes the dispute. The amount plus the $15 fee are lost. Only accept when the
                 evidence cannot win it. Submitting sends the staged evidence to Whop for review.
               </p>
             </section>
@@ -357,7 +357,7 @@ export default function DisputePacket({ companyId, disputeId }: { companyId: str
         onClose={() => setUpgrade(false)}
         currentPlan={plan}
         requiredPlan="pro"
-        reason="Full evidence packets and Whop evidence uploads are a Pro feature — the Free plan previews one sample packet. Upgrade to stage and submit this dispute's evidence."
+        reason="Full evidence packets and Whop evidence uploads are a Pro feature. The Free plan previews one sample packet. Upgrade to stage and submit this dispute's evidence."
         companyId={companyId}
       />
     </div>

@@ -49,7 +49,8 @@ describe("tier caps and gates", () => {
       token: "tok_user",
       body: { accept: true, policy_version: policy.version },
     });
-    expect(reSign.status).toBe(201);
+    // QA D-5: re-sign of the same policy version is idempotent: 200 + existing waiver.
+    expect(reSign.status).toBe(200);
     // user_2 would be the 51st distinct member → 402.
     const fiftyFirst = await reqJson(h, "POST", "/api/experience/exp_1/waiver", {
       token: "tok_user2",
@@ -119,7 +120,7 @@ describe("tier caps and gates", () => {
     await seedTwoCompanies(hFree.db, "free");
     const freeSave = await reqJson(hFree, "POST", "/api/dashboard/biz_A/settings", {
       token: "tok_admin",
-      body: { alert_prefs: { dispute_alerts_enabled: true, dispute_created_enabled: true, deadline_reminder_hours: [72, 24, 6] } },
+      body: { alert_prefs: { dispute_alerts_enabled: true, dispute_created_enabled: true } },
     });
     expect(freeSave.status).toBe(402);
 
@@ -129,7 +130,7 @@ describe("tier caps and gates", () => {
       token: "tok_admin",
       body: {
         discord_webhook_url: "https://discord.com/api/webhooks/123/abc",
-        alert_prefs: { dispute_alerts_enabled: false, dispute_created_enabled: true, deadline_reminder_hours: [48, 12] },
+        alert_prefs: { dispute_alerts_enabled: false, dispute_created_enabled: true },
       },
     });
     expect(saved.status).toBe(200);
@@ -138,7 +139,6 @@ describe("tier caps and gates", () => {
     expect(settings.alert_prefs).toEqual({
       dispute_alerts_enabled: false,
       dispute_created_enabled: true,
-      deadline_reminder_hours: [48, 12],
     });
     // The webhook URL itself is never echoed back.
     expect(JSON.stringify(saved.body)).not.toContain("discord.com/api/webhooks/123");
@@ -148,14 +148,12 @@ describe("tier caps and gates", () => {
     expect((fetched.body as { alert_prefs: unknown }).alert_prefs).toEqual({
       dispute_alerts_enabled: false,
       dispute_created_enabled: true,
-      deadline_reminder_hours: [48, 12],
     });
     // Dashboard response carries the same settings block.
     const dash = await reqJson(h, "GET", "/api/dashboard/biz_A", { token: "tok_admin" });
     expect((dash.body as { settings: { alert_prefs: unknown } }).settings.alert_prefs).toEqual({
       dispute_alerts_enabled: false,
       dispute_created_enabled: true,
-      deadline_reminder_hours: [48, 12],
     });
   });
 
@@ -180,7 +178,7 @@ describe("tier caps and gates", () => {
         "biz_A",
         "https://discord.com/api/webhooks/123/abc",
         0,
-        JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: true, deadline_reminder_hours: [72, 24, 6] }),
+        JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: true }),
         new Date().toISOString(),
         new Date().toISOString(),
       )
@@ -205,7 +203,7 @@ describe("tier caps and gates", () => {
         "biz_A",
         "https://discord.com/api/webhooks/123/abc",
         0,
-        JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: false, deadline_reminder_hours: [72] }),
+        JSON.stringify({ dispute_alerts_enabled: true, dispute_created_enabled: false }),
         new Date().toISOString(),
         new Date().toISOString(),
       )

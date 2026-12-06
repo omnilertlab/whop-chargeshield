@@ -77,8 +77,10 @@ percentages, and countdowns.
   access-activity log, billing receipt, terms + policy. Print rules in
   `styles.css`.
 - `AlertSettings.tsx` — Discord webhook field (URL never echoed back),
-  Telegram toggle bound to `dispute_alerts_enabled`, dispute-created checkbox,
-  deadline-reminder chips (72/24/6h). Pro-gated.
+  Telegram toggle bound to `dispute_alerts_enabled`, dispute-created checkbox.
+  No deadline-reminder chips (QA D-1, 6 Dec 2026): deadline alerts are
+  event-driven only (instant webhook alerts + live dashboard countdowns).
+  Pro-gated.
 - `UpgradeModal.tsx` — Free $0 / Pro $39/mo or $390/yr / Scale $99/mo or
   $990/yr from `TIERS`, annual toggle (saves $78/yr Pro, $198/yr Scale),
   Escape/backdrop close, Whop `iframeSdk.inAppPurchase` when present.
@@ -147,7 +149,7 @@ percentages, and countdowns.
 6. **Alert settings round-trip is partial.** `GET /api/dashboard` returns
    only `{discord_webhook_set, telegram_enabled}` — no stored `alert_prefs`,
    so `AlertSettings` seeds prefs from defaults (`{dispute_alerts_enabled:
-   false, dispute_created_enabled: true, deadline_reminder_hours: [24]}`)
+   false, dispute_created_enabled: true}`) [deadline_reminder_hours removed QA D-1]
    and there is no GET for current prefs. The Telegram "toggle" is bound to
    `alert_prefs.dispute_alerts_enabled` (alerts across connected channels)
    and `telegram_enabled` is shown as connection status, since no

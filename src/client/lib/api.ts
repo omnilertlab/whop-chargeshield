@@ -1,7 +1,7 @@
 /**
  * Typed fetch wrapper for the ChargeShield API (resolved contract).
  *
- * Same-origin fetch only — the Whop iframe attaches `x-whop-user-token`
+ * Same-origin fetch only: the Whop iframe attaches `x-whop-user-token`
  * automatically. Never fetch the Whop API from the browser, never put a
  * Whop API key in client code. No data is ever invented here: every
  * function returns exactly what the server returned.
@@ -19,7 +19,7 @@ export const SUPPORT_EMAIL = "hi@omnilert.tech";
 export const PULSEKEEP_URL = "https://pulsekeep.yazduniaca.workers.dev";
 export const PULSEKEEP_SUITE_LINE = "Activate members & collect verified wins with PulseKeep";
 
-/** Real, contract-stated fees — the only fee numbers ever shown. */
+/** Real, contract-stated fees: the only fee numbers ever shown. */
 export const DISPUTE_FEE_TEXT = "$15/dispute fee";
 export const EARLY_ALERT_FEE_TEXT = "$29/early-alert fee";
 export const DISPUTE_RATE_THRESHOLD_TEXT = "1% dispute-rate threshold";
@@ -51,7 +51,7 @@ export interface ExperienceResponse {
   day0: boolean;
   company_id: string | null;
   company_title: string | null;
-  /** Informational only — never gate Experience UI on it (contract gap #8:
+  /** Informational only: never gate Experience UI on it (contract gap #8:
    * Whop returns "customer" for experience resources even for the owner). */
   is_admin?: boolean;
   policy: { version: string; hash: string; title: string; text: string };
@@ -136,6 +136,8 @@ export interface DisputeAlert {
 export interface DashboardSettings {
   discord_webhook_set: boolean;
   telegram_enabled: boolean;
+  /** Stored alert prefs: always present (server applies defaults). */
+  alert_prefs: AlertPrefs;
 }
 
 export interface DashboardResponse {
@@ -143,6 +145,10 @@ export interface DashboardResponse {
   protected_revenue_cents: number;
   /** 0–1 fraction, null when no resolved disputes (contract gap #2). */
   dispute_win_rate: number | null;
+  /** Resolved-dispute counts over ALL disputes (not just open_disputes). */
+  disputes_won: number;
+  disputes_lost: number;
+  disputes_prevented: number;
   open_disputes: Dispute[];
   alerts: DisputeAlert[];
   waivers: Waiver[];
@@ -157,15 +163,17 @@ export interface WaiversListResponse {
   total: number;
 }
 
-/** alert_prefs (contract gap #6). */
+/** alert_prefs (contract gap #6). Deadline alerts are event-driven
+ * only (QA D-1): instant alerts on dispute_alert.created /
+ * dispute.created plus live dashboard countdowns. There is no
+ * scheduled reminder and no deadline_reminder_hours field. */
 export interface AlertPrefs {
   dispute_alerts_enabled: boolean;
   dispute_created_enabled: boolean;
-  deadline_reminder_hours: number[];
 }
 
 /** Stageable evidence fields (contract gap #5). Attachments are
- * server-stored references (URL or id) — the client sends strings. */
+ * server-stored references (URL or id): the client sends strings. */
 export interface DisputeEvidence {
   customer_name?: string | null;
   customer_email_address?: string | null;
@@ -272,7 +280,7 @@ export const api = {
   getExperience: (experienceId: string) =>
     apiFetch<ExperienceResponse>(`/api/experience/${encodeURIComponent(experienceId)}`),
 
-  /** POST waiver returns {ok, waiver} — the signed waiver row. */
+  /** POST waiver returns {ok, waiver}: the signed waiver row. */
   postWaiver: (experienceId: string, policyVersion: string) =>
     apiFetch<{ ok: boolean; waiver?: Waiver | null }>(
       `/api/experience/${encodeURIComponent(experienceId)}/waiver`,
@@ -280,7 +288,7 @@ export const api = {
     ),
 
   /** Log an access event (contract gap #7). Fire-and-forget safe: the
-   * caller may ignore failures — logging must never block the member. */
+   * caller may ignore failures: logging must never block the member. */
   postAccess: (experienceId: string, type: "gate_view" | "gate_accept" | "page_view" | "content_access") =>
     apiFetch<{ ok: boolean }>(`/api/experience/${encodeURIComponent(experienceId)}/access`, {
       method: "POST",
@@ -299,7 +307,7 @@ export const api = {
     return apiFetch<WaiversListResponse>(`/api/dashboard/${encodeURIComponent(companyId)}/waivers${suffix}`);
   },
 
-  /** CSV export — Scale only (server-enforced, 402 when gated). */
+  /** CSV export: Scale only (server-enforced, 402 when gated). */
   exportWaiversCsv: async (companyId: string, search?: string): Promise<Blob> => {
     const qs = search ? `?search=${encodeURIComponent(search)}` : "";
     const res = await fetch(`/api/dashboard/${encodeURIComponent(companyId)}/waivers.csv${qs}`, {
@@ -347,12 +355,36 @@ export const api = {
       { method: "POST" },
     ),
 
+  /** Upload extra evidence documents (multipart, QA D-3 route).
+   * Pro/Scale-gated server-side; returns {ok:true, dispute}. */
+  uploadEvidence: async (companyId: string, disputeId: string, files: File[]): Promise<{ ok: boolean; dispute: Dispute }> => {
+    const form = new FormData();
+    for (const f of files) form.append("documents", f);
+    const res = await fetch(
+      `/api/dashboard/${encodeURIComponent(companyId)}/disputes/${encodeURIComponent(disputeId)}/upload_evidence`,
+      { method: "POST", credentials: "same-origin", body: form },
+    );
+    if (!res.ok) {
+      let code = "unknown_error";
+      let message = `Upload failed (${res.status}).`;
+      try {
+        const body = (await res.json()) as { error?: string; message?: string };
+        if (body.error) code = body.error;
+        if (body.message) message = body.message;
+      } catch {
+        // Keep the status-based fallback.
+      }
+      throw new ApiError(res.status, code, message);
+    }
+    return (await res.json()) as { ok: boolean; dispute: Dispute };
+  },
+
   getPacket: (companyId: string, disputeId: string) =>
     apiFetch<PacketResponse>(
       `/api/dashboard/${encodeURIComponent(companyId)}/disputes/${encodeURIComponent(disputeId)}/packet`,
     ),
 
-  /** Printable HTML packet — the server renders it; the client opens it
+  /** Printable HTML packet: the server renders it; the client opens it
    * in a new tab for printing (contract gap #4, ?format=html). */
   packetHtmlUrl: (companyId: string, disputeId: string) =>
     `/api/dashboard/${encodeURIComponent(companyId)}/disputes/${encodeURIComponent(disputeId)}/packet?format=html`,
@@ -364,21 +396,22 @@ export const api = {
     ),
 
   /** Checkout follows the PulseKeep shape (POST /api/checkout
-   * {plan, company_id} → {checkout_configuration_id, plan_id}).
-   * NOT in the resolved ChargeShield contract — flagged in DESIGN_NOTES.md;
-   * the modal degrades to a support message if the endpoint is absent. */
-  createCheckout: (plan: "pro" | "scale", companyId: string) =>
+   * {plan, company_id, billing?} → {checkout_configuration_id, plan_id}).
+   * billing "annual" charges the yearly price (Pro $390 / Scale $990);
+   * omitted or "monthly" charges monthly. The modal degrades to a support
+   * message if the endpoint is absent. */
+  createCheckout: (plan: "pro" | "scale", companyId: string, billing?: "monthly" | "annual") =>
     apiFetch<CheckoutResponse>("/api/checkout", {
       method: "POST",
-      body: JSON.stringify({ plan, company_id: companyId }),
+      body: JSON.stringify({ plan, company_id: companyId, ...(billing ? { billing } : {}) }),
     }),
 };
 
 /* ------------------------------------------------------------- formatting */
 
-/** Format an amount in cents. Never invents a currency — defaults to USD. */
+/** Format an amount in cents. Never invents a currency: defaults to USD. */
 export function formatMoney(cents: number | null | undefined, currency = "usd"): string {
-  if (cents === null || cents === undefined) return "—";
+  if (cents === null || cents === undefined) return "n/a";
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -395,14 +428,14 @@ export function formatCount(n: number): string {
 }
 
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "n/a";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString("en-US", {
@@ -452,6 +485,6 @@ export function formatCountdown(dueAt: string | null | undefined, nowMs = Date.n
 
 /** Short policy-hash display, e.g. "a1b2c3d4…". */
 export function shortHash(hash: string | null | undefined): string {
-  if (!hash) return "—";
+  if (!hash) return "n/a";
   return hash.length > 8 ? `${hash.slice(0, 8)}…` : hash;
 }
