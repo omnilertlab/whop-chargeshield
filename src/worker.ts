@@ -359,6 +359,18 @@ export function createApp(deps: AppDeps = {}): Hono<{ Bindings: Env }> {
     return c.json({ error: "internal_error" }, 500);
   });
 
+  // Security headers (CRO fix #3 / QA item 7, 2026-12-06): HSTS with a
+  // STAGED max-age first (24h soak — raise to 31536000 + includeSubDomains
+  // only after the staged period proves clean), plus nosniff, on EVERY
+  // response: Worker JSON, webhook replies, and the SPA/static assets
+  // alike. Hono merges c.header() values set after next() into the final
+  // response, including raw Response returns (covered by test).
+  app.use("*", async (c, next) => {
+    await next();
+    c.header("Strict-Transport-Security", "max-age=86400");
+    c.header("X-Content-Type-Options", "nosniff");
+  });
+
   // ---- Health: no auth, no DB write -------------------------------------
   app.get("/health", (c) =>
     c.json({ ok: true, service: "chargeshield", version: SERVICE_VERSION }),

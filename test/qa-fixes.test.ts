@@ -295,6 +295,38 @@ describe("QA D-6: CSV formula injection", () => {
   });
 });
 
+describe("QA item 7 / CRO fix #3: security headers", () => {
+  it("HSTS (staged max-age) + nosniff are present on /health, /api 404, the SPA shell, and webhook replies", async () => {
+    const h = makeHarness();
+    const health = await h.app.request("/health", {}, h.env);
+    expect(health.status).toBe(200);
+    expect(health.headers.get("Strict-Transport-Security")).toBe("max-age=86400");
+    expect(health.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    const nope = await h.app.request("/api/nope", {}, h.env);
+    expect(nope.status).toBe(404);
+    expect(nope.headers.get("Strict-Transport-Security")).toBe("max-age=86400");
+    expect(nope.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    // SPA fallback serves a raw Response from ASSETS.fetch — the headers
+    // must survive that path too, not just c.json() routes.
+    const spa = await h.app.request("/", {}, h.env);
+    expect(spa.status).toBe(200);
+    expect(spa.headers.get("Strict-Transport-Security")).toBe("max-age=86400");
+    expect(spa.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+    // Webhook route returns a raw Response.json — same requirement.
+    const hook = await h.app.request("/api/webhooks/whop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    }, h.env);
+    expect(hook.status).toBeGreaterThanOrEqual(400);
+    expect(hook.headers.get("Strict-Transport-Security")).toBe("max-age=86400");
+    expect(hook.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+});
+
 describe("QA V-1/V-2: client copy + reduced motion", () => {
   function clientFiles(dir: string): string[] {
     const out: string[] = [];
