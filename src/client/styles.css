@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/*
+ * ChargeShield design tokens — PulseKeep v2 obsidian bar, theme-parity.
+ * Same layout, hairlines, edge-highlight, radius, type scale in both
+ * themes; only the variable values swap under [data-theme].
+ * Dark is the default; light must look native inside Whop hubs (no dark
+ * chrome leaking through the iframe). No purple / neon gradients anywhere.
+ *
+ * Tailwind v4: theme colours reference the CSS variables below so every
+ * utility (bg-canvas, text-ink, border-hairline, bg-emerald…) is
+ * theme-aware automatically.
+ */
+
+:root[data-theme="dark"] {
+  --canvas: #09090b;
+  --surface: #111114;
+  --surface2: #16161a;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --edge: rgba(255, 255, 255, 0.07);
+  --skeleton-a: #111114;
+  --skeleton-b: #1c1c21;
+  --track: rgba(255, 255, 255, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface2: #f4f4f5;
+  --hairline: rgba(0, 0, 0, 0.1);
+  --hairline-strong: rgba(0, 0, 0, 0.18);
+  --ink: #09090b;
+  --muted: #52525b;
+  --edge: rgba(255, 255, 255, 0.9);
+  --skeleton-a: #f4f4f5;
+  --skeleton-b: #e4e4e7;
+  --track: rgba(0, 0, 0, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.45);
+  color-scheme: light;
+}
+
+/* Fallback before the no-flash snippet runs: dark (default). */
+:root {
+  --canvas: #09090b;
+  --surface: #111114;
+  --surface2: #16161a;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --edge: rgba(255, 255, 255, 0.07);
+  --skeleton-a: #111114;
+  --skeleton-b: #1c1c21;
+  --track: rgba(255, 255, 255, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+@theme {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  /* Semantic colour discipline:
+   * emerald = protected revenue + won / prevented disputes ONLY.
+   * amber   = early warnings + countdown urgency.
+   * rose    = open disputes, fees, lost. */
+  --color-emerald: #10b981;
+  --color-amber: #f59e0b;
+  --color-rose: #f43f5e;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.21, 1.02, 0.73, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sticky header is 48px tall — anchor jumps and in-page links must clear it. */
+html {
+  scroll-padding-top: 72px;
+}
+
+/* Tabular numerals on ALL money / counts / countdowns. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle 1px top-edge highlight — surface depth without gradients. */
+.edge-highlight {
+  box-shadow: inset 0 1px 0 var(--edge);
+}
+
+/* Skeleton loading shimmer (monochrome — not a colour gradient). */
+.skeleton {
+  background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Range sliders — emerald thumb on a hairline track. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--track);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid var(--canvas);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.6);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid var(--canvas);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.6);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 4px;
+}
+
+/* ---- Printable evidence packet ---------------------------------------- */
+/* The packet page renders on screen inside the app chrome; when printed,
+ * only the packet itself shows, on a white page, with section breaks. */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-section {
+    break-inside: avoid;
+  }
+  .print-page-break {
+    break-before: page;
+  }
+  /* Force readable ink on print regardless of theme. */
+  .print-page * {
+    color: #09090b !important;
+    border-color: rgba(0, 0, 0, 0.15) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .print-page .print-keep-emerald {
+    color: #047857 !important;
+  }
+  .print-page .print-keep-rose {
+    color: #be123c !important;
+  }
+  .print-page .print-keep-amber {
+    color: #b45309 !important;
+  }
+  .print-page .print-keep-muted {
+    color: #52525b !important;
+  }
+}

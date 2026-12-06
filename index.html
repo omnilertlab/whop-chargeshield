@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // No-flash theme init (Design Director requirement): pick the theme
+      // before first paint so the page never flashes the wrong scheme.
+      // Stored choice wins; otherwise the OS preference; default dark.
+      try {
+        var t = localStorage.getItem("chargeshield-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    </script>
+    <meta
+      name="description"
+      content="ChargeShield — signed waiver gate, access-activity proof, and early-warning dispute alerts for digital Whop communities. Your next dispute is already half-won."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>ChargeShield — Chargeback Defense for Whop</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChargeShield" />
+    <meta
+      property="og:title"
+      content="ChargeShield — Signed waivers, access proof, and early-warning dispute alerts for Whop"
+    />
+    <meta
+      property="og:description"
+      content="ChargeShield gates members with a signed refund-policy waiver, logs proof-of-access activity, and fires Discord/Telegram deadline alerts before a dispute costs you $15."
+    />
+    <meta property="og:url" content="https://chargeshield.yazduniaca.workers.dev/" />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="ChargeShield — Signed waivers, access proof, and early-warning dispute alerts for Whop"
+    />
+    <meta
+      name="twitter:description"
+      content="ChargeShield gates members with a signed refund-policy waiver, logs proof-of-access activity, and fires Discord/Telegram deadline alerts before a dispute costs you $15."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/client/main.tsx"></script>
+  </body>
+</html>
