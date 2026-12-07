@@ -25,6 +25,10 @@ export type FetchFn = typeof fetch;
  * Injectable fetcher for tests. Without WHOP_API_KEY we throw
  * AccessCheckUnavailable — routes must answer 503, never fail closed
  * as "no access" (403) when the check itself is down.
+ *
+ * One retry on transient failure (network error or Whop 5xx) so a brief
+ * Whop blip does not surface as a 503 on every dashboard/packet load.
+ * A 4xx (bad key / bad resource) is a real failure and is not retried.
  */
 export async function checkAccess(
   env: Env,
@@ -35,24 +39,33 @@ export async function checkAccess(
   if (!env.WHOP_API_KEY) throw new AccessCheckUnavailable("WHOP_API_KEY is not configured");
   const base = (env.WHOP_API_BASE || "https://api.whop.com/api/v1").replace(/\/$/, "");
   const url = `${base}/users/${encodeURIComponent(userId)}/access/${encodeURIComponent(resourceId)}`;
-  let res: Response;
-  try {
-    res = await fetcher(url, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${env.WHOP_API_KEY}`,
-        "Api-Version-Date": env.WHOP_API_VERSION_DATE || WHOP_API_VERSION_DATE,
-      },
-    });
-  } catch {
-    throw new AccessCheckUnavailable("Whop API request failed");
-  }
-  if (!res.ok) throw new AccessCheckUnavailable(`Whop access check failed: HTTP ${res.status}`);
-  const data = (await res.json()) as { has_access?: unknown; access_level?: unknown };
-  return {
-    has_access: data.has_access === true,
-    access_level: (data.access_level as AccessLevel) ?? "no_access",
+  const headers = {
+    Authorization: `Bearer ${env.WHOP_API_KEY}`,
+    "Api-Version-Date": env.WHOP_API_VERSION_DATE || WHOP_API_VERSION_DATE,
   };
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let res: Response;
+    try {
+      res = await fetcher(url, { method: "GET", headers });
+    } catch (err) {
+      lastError = err;
+      continue;
+    }
+    if (res.ok) {
+      const data = (await res.json()) as { has_access?: unknown; access_level?: unknown };
+      return {
+        has_access: data.has_access === true,
+        access_level: (data.access_level as AccessLevel) ?? "no_access",
+      };
+    }
+    if (res.status < 500) {
+      throw new AccessCheckUnavailable(`Whop access check failed: HTTP ${res.status}`);
+    }
+    lastError = new AccessCheckUnavailable(`Whop access check failed: HTTP ${res.status}`);
+  }
+  if (lastError instanceof AccessCheckUnavailable) throw lastError;
+  throw new AccessCheckUnavailable("Whop API request failed");
 }
 
 /** Experience routes: any valid membership (has_access) is enough. */

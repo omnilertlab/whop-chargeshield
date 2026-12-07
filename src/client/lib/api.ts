@@ -268,10 +268,15 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     code = "forbidden";
     message = "You do not have access to this. If you just joined, ask the seller to check your membership.";
   } else if (res.status === 503) {
+    // A 503 is not always "not configured": a transient Whop access-check
+    // failure (access_check_unavailable) must read as a retry, not as a
+    // broken app. The dashboard showed the wrong message twice in E2E.
     message =
       code === "billing_not_configured"
         ? `Checkout is not configured for this app yet. Contact support at ${SUPPORT_EMAIL}.`
-        : `ChargeShield is not configured yet. Contact support at ${SUPPORT_EMAIL}.`;
+        : code === "access_check_unavailable"
+          ? "Whop could not verify access just now. Try again in a moment."
+          : `ChargeShield is not configured yet. Contact support at ${SUPPORT_EMAIL}.`;
   }
   throw new ApiError(res.status, code, message, upgrade);
 }
